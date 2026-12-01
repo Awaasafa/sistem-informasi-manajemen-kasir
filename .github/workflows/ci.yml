@@ -1,0 +1,29 @@
+name: CI Kasir
+
+on:
+  push:
+    branches: [ "main", "setup/struktur-awal", "fitur/*" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Cek berkas inti aplikasi
+        run: |
+          test -f index.html
+          test -f style.css
+          test -f app.js
+          echo "Berkas inti aplikasi lengkap."
+
+      - name: Jalankan unit test logika kasir
+        run: node tests/kasir.test.js
