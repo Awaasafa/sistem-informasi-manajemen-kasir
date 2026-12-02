@@ -1,57 +1,150 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistem Informasi Manajemen Kasir</title>
-  <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kasir Sederhana</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="container">
-    <h1>Sistem Informasi Manajemen Kasir</h1>
 
-    <form id="form-item" class="card">
-      <div class="field">
-        <label for="nama-barang">Nama Barang</label>
-        <input type="text" id="nama-barang" placeholder="Contoh: Kopi Susu" required />
-      </div>
-      <div class="field">
-        <label for="harga-barang">Harga (Rp)</label>
-        <input type="number" id="harga-barang" min="1" placeholder="10000" required />
-      </div>
-      <div class="field">
-        <label for="jumlah-barang">Jumlah</label>
-        <input type="number" id="jumlah-barang" min="1" value="1" required />
-      </div>
-      <button type="submit">Tambah Item</button>
-    </form>
+    <div class="container">
+        <header>
+            <h1>Kasir Sederhana</h1>
+            <p>Aplikasi Pengelolaan Produk dan Transaksi</p>
+        </header>
 
-    <section class="card">
-      <h2>Daftar Belanja</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Barang</th>
-            <th>Harga</th>
-            <th>Qty</th>
-            <th>Subtotal</th>
-            <th>Aksi</th>
-          </tr>
-        </thead>
-        <tbody id="daftar-item"></tbody>
-      </table>
+        <!-- CRUD PRODUK -->
+        <section class="card">
+            <h2>Kelola Produk</h2>
 
-      <div class="ringkasan">
-        <p>Total Belanja: <strong id="total-belanja">Rp 0</strong></p>
-        <div class="field">
-          <label for="uang-bayar">Uang Bayar (Rp)</label>
-          <input type="number" id="uang-bayar" min="0" placeholder="0" />
-        </div>
-        <p>Kembalian: <strong id="kembalian">Rp 0</strong></p>
-      </div>
-    </section>
-  </main>
+            <form id="formProduk">
+                <input type="hidden" id="produkId">
 
-  <script src="app.js"></script>
+                <div class="form-group">
+                    <label>Nama Produk</label>
+                    <input type="text" id="nama"
+                        placeholder="Masukkan nama produk" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Harga</label>
+                    <input type="number" id="harga"
+                        min="0" placeholder="Masukkan harga" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Stok</label>
+                    <input type="number" id="stok"
+                        min="0" placeholder="Masukkan stok" required>
+                </div>
+
+                <button type="submit" id="btnSimpan">
+                    Tambah Produk
+                </button>
+
+                <button type="button" id="btnBatal"
+                    class="btn-secondary" hidden>
+                    Batal Edit
+                </button>
+            </form>
+
+            <h3>Daftar Produk</h3>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Produk</th>
+                            <th>Harga</th>
+                            <th>Stok</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tabelProduk">
+                        <tr>
+                            <td colspan="5">Memuat data produk...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TRANSAKSI -->
+        <section class="card">
+            <h2>Transaksi Penjualan</h2>
+
+            <div class="form-group">
+                <label>Pilih Produk</label>
+                <select id="pilihProduk">
+                    <option value="">-- Pilih Produk --</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Jumlah</label>
+                <input type="number" id="jumlah" min="1" value="1">
+            </div>
+
+            <button type="button" id="btnTambahKeranjang">
+                Tambahkan ke Keranjang
+            </button>
+
+            <h3>Keranjang Belanja</h3>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produk</th>
+                            <th>Harga</th>
+                            <th>Jumlah</th>
+                            <th>Subtotal</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tabelKeranjang">
+                        <tr>
+                            <td colspan="5">Keranjang masih kosong.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="total-box">
+                <h3>Total: <span id="total">Rp0</span></h3>
+            </div>
+
+            <div class="form-group">
+                <label>Uang Pembayaran</label>
+                <input type="number" id="bayar"
+                    min="0" placeholder="Masukkan uang pembayaran">
+            </div>
+
+            <div class="total-box">
+                <h3>Kembalian: <span id="kembalian">Rp0</span></h3>
+                <p id="statusPembayaran"></p>
+            </div>
+
+            <button type="button" id="btnBayar" class="btn-bayar">
+                Proses Pembayaran
+            </button>
+        </section>
+
+    </div>
+
+
+<!-- Library SQLite -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+
+<!-- Koneksi Database -->
+<script src="js/db.js"></script>
+
+<!-- Program CRUD dan Transaksi -->
+<script src="js/app.js"></script>
+
 </body>
 </html>

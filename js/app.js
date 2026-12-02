@@ -1,103 +1,591 @@
-function tambahItem(items, nama, harga, jumlah) {
-  const namaBersih = String(nama || "").trim();
-  const hargaNum = Number(harga);
-  const jumlahNum = Number(jumlah);
+// Menyimpan produk sementara di keranjang
+let keranjang = [];
 
-  if (!namaBersih || Number.isNaN(hargaNum) || hargaNum <= 0 || Number.isNaN(jumlahNum) || jumlahNum <= 0) {
-    throw new Error("Input barang, harga, dan jumlah harus valid.");
-  }
+// =============================
+// FORMAT DAN KEAMANAN INPUT
+// =============================
 
-  const indexAda = items.findIndex(
-    (item) => item.nama.toLowerCase() === namaBersih.toLowerCase()
-  );
-
-  if (indexAda !== -1) {
-    items[indexAda].jumlah += jumlahNum;
-    return items;
-  }
-
-  return [
-    ...items,
-    {
-      id: Date.now() + Math.random(),
-      nama: namaBersih,
-      harga: hargaNum,
-      jumlah: jumlahNum,
-    },
-  ];
+// Format angka menjadi Rupiah
+function formatRupiah(angka) {
+    return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+    }).format(angka);
 }
 
-function hapusItem(items, id) {
-  return items.filter((item) => item.id !== id);
+// Menghindari karakter HTML dari input pengguna
+function escapeHTML(teks) {
+    return String(teks).replace(/[&<>"']/g, karakter => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[karakter]);
 }
 
-function hitungTotal(items) {
-  return items.reduce((acc, item) => acc + item.harga * item.jumlah, 0);
+
+// =============================
+// MEMASTIKAN DATA PRODUK AWAL
+// =============================
+
+function pastikanDataAwal() {
+    const hasil = query(
+        "SELECT COUNT(*) AS jumlah FROM produk"
+    );
+
+    // Jika tabel produk kosong, masukkan 10 produk awal
+    if (hasil[0].jumlah === 0) {
+        db.run(`
+            INSERT INTO produk (nama, harga, stok)
+            VALUES
+                ('Indomie Goreng', 3500, 50),
+                ('Aqua 600ml', 4000, 40),
+                ('Teh Pucuk', 5000, 30),
+                ('Roti Coklat', 6000, 25),
+                ('Chitato', 10000, 20),
+                ('SilverQueen', 15000, 15),
+                ('Kopi Sachet', 2500, 60),
+                ('Susu Ultra Milk', 7000, 35),
+                ('Mie Sedaap', 3500, 45),
+                ('Biskuit Roma', 8000, 25);
+        `);
+
+        saveDB();
+
+        console.log("10 produk awal berhasil ditambahkan.");
+    }
 }
 
-function hitungKembalian(total, bayar) {
-  const bayarNum = Number(bayar) || 0;
-  return bayarNum >= total ? bayarNum - total : 0;
-}
 
-if (typeof document !== "undefined") {
-  let keranjang = [];
+// =============================
+// CRUD PRODUK
+// =============================
 
-  const form = document.getElementById("form-item");
-  const tbody = document.getElementById("daftar-item");
-  const totalEl = document.getElementById("total-belanja");
-  const bayarInput = document.getElementById("uang-bayar");
-  const kembalianEl = document.getElementById("kembalian");
+// Menampilkan produk dari database
+function tampilkanProduk() {
+    const produk = query(
+        "SELECT * FROM produk ORDER BY id DESC"
+    );
 
-  function render() {
-    tbody.innerHTML = "";
-    keranjang.forEach((item) => {
-      const tr = document.createElement("tr");
-      const subtotal = item.harga * item.jumlah;
-      tr.innerHTML = `
-        <td>${item.nama}</td>
-        <td>Rp ${item.harga.toLocaleString("id-ID")}</td>
-        <td>${item.jumlah}</td>
-        <td>Rp ${subtotal.toLocaleString("id-ID")}</td>
-        <td><button type="button" class="hapus" data-id="${item.id}">Hapus</button></td>
-      `;
-      tbody.appendChild(tr);
+    const tabel = document.getElementById("tabelProduk");
+
+    tabel.innerHTML = "";
+
+    if (produk.length === 0) {
+        tabel.innerHTML = `
+            <tr>
+                <td colspan="5">Belum ada produk.</td>
+            </tr>
+        `;
+
+        tampilkanPilihanProduk();
+        return;
+    }
+
+    produk.forEach((item, index) => {
+        tabel.innerHTML += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${escapeHTML(item.nama)}</td>
+                <td>${formatRupiah(item.harga)}</td>
+                <td>${item.stok}</td>
+                <td>
+                    <button class="btn-edit"
+                        onclick="editProduk(${item.id})">
+                        Edit
+                    </button>
+
+                    <button class="btn-hapus"
+                        onclick="hapusProduk(${item.id})">
+                        Hapus
+                    </button>
+                </td>
+            </tr>
+        `;
     });
 
-    const total = hitungTotal(keranjang);
-    totalEl.textContent = `Rp ${total.toLocaleString("id-ID")}`;
-    const kembali = hitungKembalian(total, bayarInput.value);
-    kembalianEl.textContent = `Rp ${kembali.toLocaleString("id-ID")}`;
-  }
+    tampilkanPilihanProduk();
+}
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const nama = document.getElementById("nama-barang").value;
-    const harga = document.getElementById("harga-barang").value;
-    const jumlah = document.getElementById("jumlah-barang").value;
+
+// Menambah dan mengubah produk
+document.getElementById("formProduk").addEventListener(
+    "submit",
+    function(e) {
+        e.preventDefault();
+
+        const id = document.getElementById("produkId").value;
+        const nama = document.getElementById("nama").value.trim();
+        const harga = Number(document.getElementById("harga").value);
+        const stok = Number(document.getElementById("stok").value);
+
+        if (
+            !nama ||
+            !Number.isInteger(harga) ||
+            !Number.isInteger(stok) ||
+            harga < 0 ||
+            stok < 0
+        ) {
+            alert("Masukkan nama, harga, dan stok dengan benar!");
+            return;
+        }
+
+        try {
+            if (id) {
+                execute(
+                    `UPDATE produk
+                     SET nama = ?, harga = ?, stok = ?
+                     WHERE id = ?`,
+                    [nama, harga, stok, Number(id)]
+                );
+
+                alert("Produk berhasil diperbarui!");
+            } else {
+                execute(
+                    `INSERT INTO produk (nama, harga, stok)
+                     VALUES (?, ?, ?)`,
+                    [nama, harga, stok]
+                );
+
+                alert("Produk berhasil ditambahkan!");
+            }
+
+            resetForm();
+            tampilkanProduk();
+
+        } catch (error) {
+            alert("Gagal menyimpan produk. Pastikan nama produk belum digunakan.");
+            console.error(error);
+        }
+    }
+);
+
+
+// Mengambil data produk untuk diedit
+function editProduk(id) {
+    const hasil = query(
+        "SELECT * FROM produk WHERE id = ?",
+        [id]
+    );
+
+    if (hasil.length === 0) return;
+
+    const produk = hasil[0];
+
+    document.getElementById("produkId").value = produk.id;
+    document.getElementById("nama").value = produk.nama;
+    document.getElementById("harga").value = produk.harga;
+    document.getElementById("stok").value = produk.stok;
+
+    document.getElementById("btnSimpan").textContent =
+        "Simpan Perubahan";
+
+    document.getElementById("btnBatal").hidden = false;
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+
+// Menghapus produk
+function hapusProduk(id) {
+    const konfirmasi = confirm(
+        "Apakah kamu yakin ingin menghapus produk ini?"
+    );
+
+    if (!konfirmasi) return;
 
     try {
-      keranjang = tambahItem(keranjang, nama, harga, jumlah);
-      form.reset();
-      document.getElementById("jumlah-barang").value = 1;
-      render();
-    } catch (err) {
-      alert(err.message);
-    }
-  });
+        execute(
+            "DELETE FROM produk WHERE id = ?",
+            [id]
+        );
 
-  tbody.addEventListener("click", (e) => {
-    if (e.target.classList.contains("hapus")) {
-      const id = Number(e.target.dataset.id);
-      keranjang = hapusItem(keranjang, id);
-      render();
-    }
-  });
+        keranjang = keranjang.filter(
+            item => item.produk_id !== id
+        );
 
-  bayarInput.addEventListener("input", render);
-  render();
+        tampilkanProduk();
+        tampilkanKeranjang();
+
+        alert("Produk berhasil dihapus!");
+
+    } catch (error) {
+        alert(
+            "Produk tidak dapat dihapus karena sudah digunakan dalam transaksi."
+        );
+
+        console.error(error);
+    }
 }
 
-if (typeof module !== "undefined" && module.exports) {
-  module.exports = { tambahItem, hapusItem, hitungTotal, hitungKembalian };
+
+// Mengembalikan form ke kondisi awal
+function resetForm() {
+    document.getElementById("formProduk").reset();
+    document.getElementById("produkId").value = "";
+
+    document.getElementById("btnSimpan").textContent =
+        "Tambah Produk";
+
+    document.getElementById("btnBatal").hidden = true;
 }
+
+document.getElementById("btnBatal").addEventListener(
+    "click",
+    resetForm
+);
+
+
+// =============================
+// TRANSAKSI KASIR
+// =============================
+
+// Menampilkan pilihan produk
+function tampilkanPilihanProduk() {
+    const produk = query(
+        "SELECT * FROM produk WHERE stok > 0 ORDER BY nama"
+    );
+
+    const select = document.getElementById("pilihProduk");
+
+    select.innerHTML = `
+        <option value="">-- Pilih Produk --</option>
+    `;
+
+    produk.forEach(item => {
+        select.innerHTML += `
+            <option value="${item.id}">
+                ${escapeHTML(item.nama)} - ${formatRupiah(item.harga)}
+                (Stok: ${item.stok})
+            </option>
+        `;
+    });
+}
+
+
+// Menambahkan produk ke keranjang
+document.getElementById("btnTambahKeranjang").addEventListener(
+    "click",
+    function() {
+        const id = Number(
+            document.getElementById("pilihProduk").value
+        );
+
+        const jumlah = Number(
+            document.getElementById("jumlah").value
+        );
+
+        if (!id || !Number.isInteger(jumlah) || jumlah <= 0) {
+            alert("Pilih produk dan masukkan jumlah yang benar!");
+            return;
+        }
+
+        const hasil = query(
+            "SELECT * FROM produk WHERE id = ?",
+            [id]
+        );
+
+        if (hasil.length === 0) {
+            alert("Produk tidak ditemukan!");
+            return;
+        }
+
+        const produk = hasil[0];
+
+        const itemLama = keranjang.find(
+            item => item.produk_id === id
+        );
+
+        const jumlahDiKeranjang = itemLama
+            ? itemLama.jumlah
+            : 0;
+
+        if (jumlahDiKeranjang + jumlah > produk.stok) {
+            alert("Jumlah melebihi stok produk yang tersedia!");
+            return;
+        }
+
+        if (itemLama) {
+            itemLama.jumlah += jumlah;
+        } else {
+            keranjang.push({
+                produk_id: produk.id,
+                nama: produk.nama,
+                harga: produk.harga,
+                jumlah: jumlah
+            });
+        }
+
+        document.getElementById("jumlah").value = 1;
+
+        tampilkanKeranjang();
+    }
+);
+
+
+// Menampilkan isi keranjang
+function tampilkanKeranjang() {
+    const tabel = document.getElementById("tabelKeranjang");
+
+    tabel.innerHTML = "";
+
+    if (keranjang.length === 0) {
+        tabel.innerHTML = `
+            <tr>
+                <td colspan="5">Keranjang masih kosong.</td>
+            </tr>
+        `;
+    }
+
+    keranjang.forEach((item, index) => {
+        const subtotal = item.harga * item.jumlah;
+
+        tabel.innerHTML += `
+            <tr>
+                <td>${escapeHTML(item.nama)}</td>
+                <td>${formatRupiah(item.harga)}</td>
+                <td>${item.jumlah}</td>
+                <td>${formatRupiah(subtotal)}</td>
+                <td>
+                    <button class="btn-hapus"
+                        onclick="hapusKeranjang(${index})">
+                        Hapus
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+
+    hitungTotal();
+}
+
+
+// Menghapus produk dari keranjang
+function hapusKeranjang(index) {
+    keranjang.splice(index, 1);
+    tampilkanKeranjang();
+}
+
+
+// Menghitung total pembayaran
+function hitungTotal() {
+    const total = keranjang.reduce((jumlah, item) => {
+        return jumlah + (item.harga * item.jumlah);
+    }, 0);
+
+    document.getElementById("total").textContent =
+        formatRupiah(total);
+
+    hitungKembalian();
+
+    return total;
+}
+
+
+// Menghitung kembalian
+function hitungKembalian() {
+    const total = keranjang.reduce((jumlah, item) => {
+        return jumlah + (item.harga * item.jumlah);
+    }, 0);
+
+    const bayar = Number(
+        document.getElementById("bayar").value
+    ) || 0;
+
+    const kembalian = bayar - total;
+
+    document.getElementById("kembalian").textContent =
+        formatRupiah(Math.max(0, kembalian));
+
+    const status = document.getElementById("statusPembayaran");
+
+    if (total === 0) {
+        status.textContent = "";
+    } else if (bayar < total) {
+        status.textContent = "Uang pembayaran belum mencukupi.";
+        status.style.color = "red";
+    } else {
+        status.textContent = "Pembayaran mencukupi.";
+        status.style.color = "green";
+    }
+}
+
+document.getElementById("bayar").addEventListener(
+    "input",
+    hitungKembalian
+);
+
+
+// =============================
+// SIMPAN TRANSAKSI KE DATABASE
+// =============================
+
+document.getElementById("btnBayar").addEventListener(
+    "click",
+    function() {
+        if (keranjang.length === 0) {
+            alert("Keranjang masih kosong!");
+            return;
+        }
+
+        const total = hitungTotal();
+
+        const bayar = Number(
+            document.getElementById("bayar").value
+        );
+
+        if (!Number.isInteger(bayar) || bayar < total) {
+            alert("Uang pembayaran belum mencukupi!");
+            return;
+        }
+
+        const kembalian = bayar - total;
+
+        try {
+            // Memulai transaksi database
+            db.run("BEGIN TRANSACTION");
+
+            // Memastikan stok masih mencukupi
+            for (const item of keranjang) {
+                const hasil = query(
+                    "SELECT stok FROM produk WHERE id = ?",
+                    [item.produk_id]
+                );
+
+                if (
+                    hasil.length === 0 ||
+                    hasil[0].stok < item.jumlah
+                ) {
+                    throw new Error(
+                        `Stok produk ${item.nama} tidak mencukupi.`
+                    );
+                }
+            }
+
+            // Menyimpan data transaksi
+            db.run(
+                `INSERT INTO transaksi (total, bayar, kembalian)
+                 VALUES (?, ?, ?)`,
+                [total, bayar, kembalian]
+            );
+
+            // Mengambil ID transaksi yang baru dibuat
+            const hasilId = query(
+                "SELECT last_insert_rowid() AS id"
+            );
+
+            const transaksiId = hasilId[0].id;
+
+            // Menyimpan detail transaksi dan mengurangi stok
+            for (const item of keranjang) {
+                const subtotal = item.harga * item.jumlah;
+
+                db.run(
+                    `INSERT INTO detail_transaksi
+                     (transaksi_id, produk_id, jumlah, subtotal)
+                     VALUES (?, ?, ?, ?)`,
+                    [
+                        transaksiId,
+                        item.produk_id,
+                        item.jumlah,
+                        subtotal
+                    ]
+                );
+
+                db.run(
+                    `UPDATE produk
+                     SET stok = stok - ?
+                     WHERE id = ?`,
+                    [item.jumlah, item.produk_id]
+                );
+            }
+
+            // Menyelesaikan transaksi database
+            db.run("COMMIT");
+            saveDB();
+
+            alert(
+                "Transaksi berhasil!\n" +
+                "Total: " + formatRupiah(total) + "\n" +
+                "Bayar: " + formatRupiah(bayar) + "\n" +
+                "Kembalian: " + formatRupiah(kembalian)
+            );
+
+            // Mengosongkan keranjang dan pembayaran
+            keranjang = [];
+
+            document.getElementById("bayar").value = "";
+            document.getElementById("jumlah").value = 1;
+
+            tampilkanKeranjang();
+            tampilkanProduk();
+
+        } catch (error) {
+            // Membatalkan perubahan jika terjadi kesalahan
+            try {
+                db.run("ROLLBACK");
+                saveDB();
+            } catch (rollbackError) {
+                console.error(rollbackError);
+            }
+
+            alert("Transaksi gagal: " + error.message);
+            console.error(error);
+        }
+    }
+);
+
+
+// =============================
+// MENJALANKAN APLIKASI
+// =============================
+
+async function mulaiAplikasi() {
+    const tabelProduk = document.getElementById("tabelProduk");
+
+    try {
+        // Menunggu database selesai diinisialisasi
+        await initDB();
+
+        // Memastikan data awal tersedia
+        pastikanDataAwal();
+
+        // Memeriksa data produk di database
+        const dataProduk = query(
+            "SELECT * FROM produk ORDER BY id DESC"
+        );
+
+        console.log(
+            "Data produk dalam database:",
+            dataProduk
+        );
+
+        // Menampilkan data produk ke UI
+        tampilkanProduk();
+        tampilkanKeranjang();
+
+    } catch (error) {
+        tabelProduk.innerHTML = `
+            <tr>
+                <td colspan="5">Gagal memuat data produk.</td>
+            </tr>
+        `;
+
+        alert(
+            "Database gagal dijalankan. Periksa koneksi internet dan file db.js."
+        );
+
+        console.error(
+            "Kesalahan inisialisasi database:",
+            error
+        );
+    }
+}
+
+// Menjalankan aplikasi
+mulaiAplikasi();
