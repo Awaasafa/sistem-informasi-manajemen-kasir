@@ -1,139 +1,309 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+:root {
+    --primary: #6746a5;
+    --primary-dark: #4e3285;
+    --primary-light: #f3effb;
+    --primary-border: #d9cdf2;
+    --bg-page: #f5f3fa;
+    --text-main: #2b2638;
+    --text-muted: #6e687c;
+    --border-color: #e2dfeb;
+    --warning: #e6a23c;
+    --warning-hover: #cf8f2e;
+    --danger: #dc3545;
+    --danger-hover: #bd2736;
+    --secondary: #767185;
+    --secondary-hover: #5e596b;
+}
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-body {
-    font-family: Arial, sans-serif;
-    background: #f4f4f8;
-    color: #333;
-    padding: 25px;
+[hidden] {
+    display: none !important;
 }
 
+body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg-page);
+    color: var(--text-main);
+    padding: 28px 24px;
+    line-height: 1.5;
+}
+
+/* LAYOUT DASHBOARD 2 KOLOM DI DESKTOP */
 .container {
-    max-width: 1000px;
-    margin: auto;
+    max-width: 1320px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 24px;
+    align-items: start;
 }
 
 header {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: #ffffff;
     text-align: center;
-    margin-bottom: 25px;
+    padding: 26px 20px;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(103, 70, 165, 0.22);
+    margin-bottom: 4px;
 }
 
 header h1 {
-    color: #5b3c99;
-    margin-bottom: 8px;
+    color: #ffffff;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    margin-bottom: 4px;
 }
 
 header p {
-    color: #777;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.92rem;
+    font-weight: 400;
 }
 
+/* CARD / PANEL UTAMA */
 .card {
-    background: white;
-    padding: 22px;
-    margin-bottom: 25px;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    background: #ffffff;
+    padding: 26px;
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 16px rgba(43, 38, 56, 0.05);
 }
 
 .card h2 {
-    color: #5b3c99;
+    color: var(--primary-dark);
+    font-size: 1.25rem;
+    font-weight: 700;
+    padding-bottom: 12px;
     margin-bottom: 20px;
+    border-bottom: 2px solid var(--primary-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.card h2::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 20px;
+    background: var(--primary);
+    border-radius: 4px;
 }
 
 .card h3 {
-    margin: 20px 0 12px;
+    color: var(--text-main);
+    font-size: 1.02rem;
+    font-weight: 600;
+    margin: 24px 0 12px;
 }
 
+/* FORM & INPUT */
 .form-group {
     margin-bottom: 15px;
 }
 
 label {
     display: block;
-    margin-bottom: 7px;
-    font-weight: bold;
+    margin-bottom: 6px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text-main);
 }
 
 input, select {
     width: 100%;
-    padding: 11px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 14px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border-color);
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text-main);
+    background-color: #fcfbfe;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
+input::placeholder {
+    color: #a39db3;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3.5px rgba(103, 70, 165, 0.15);
+}
+
+/* TOMBOL */
 button {
-    background: #6746a5;
-    color: white;
+    font-family: 'Poppins', sans-serif;
+    background: var(--primary);
+    color: #ffffff;
     border: none;
-    padding: 10px 15px;
-    border-radius: 6px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
     cursor: pointer;
-    margin: 3px;
+    margin: 2px 4px 2px 0;
+    transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
 }
 
 button:hover {
-    background: #503483;
+    background: var(--primary-dark);
+    box-shadow: 0 4px 10px rgba(103, 70, 165, 0.25);
+}
+
+button:active {
+    transform: translateY(1px);
 }
 
 .btn-secondary {
-    background: #777;
+    background: var(--secondary);
+}
+
+.btn-secondary:hover {
+    background: var(--secondary-hover);
+    box-shadow: 0 4px 10px rgba(118, 113, 133, 0.25);
 }
 
 .btn-edit {
-    background: #e6a23c;
+    background: var(--warning);
+    color: #ffffff;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+}
+
+.btn-edit:hover {
+    background: var(--warning-hover);
+    box-shadow: 0 3px 8px rgba(230, 162, 60, 0.3);
 }
 
 .btn-hapus {
-    background: #dc3545;
+    background: var(--danger);
+    color: #ffffff;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+}
+
+.btn-hapus:hover {
+    background: var(--danger-hover);
+    box-shadow: 0 3px 8px rgba(220, 53, 69, 0.3);
 }
 
 .btn-bayar {
     width: 100%;
-    margin-top: 15px;
-    padding: 13px;
-    font-size: 15px;
+    margin: 18px 0 0 0;
+    padding: 14px 20px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(103, 70, 165, 0.28);
 }
 
+/* TABEL */
 .table-wrapper {
     overflow-x: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    margin-top: 8px;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-    margin-top: 10px;
+    margin-top: 0;
 }
 
 th, td {
-    padding: 12px;
-    border-bottom: 1px solid #ddd;
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--border-color);
     text-align: center;
+    font-size: 0.86rem;
 }
 
 th {
-    background: #6746a5;
-    color: white;
+    background: var(--primary);
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.84rem;
+    white-space: nowrap;
 }
 
+tbody tr:nth-child(even) {
+    background-color: #faf9fd;
+}
+
+tbody tr:hover {
+    background-color: var(--primary-light);
+    transition: background-color 0.15s ease;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Kolom Nama Produk rata kiri agar lebih mudah dibaca */
+#tabelProduk td:nth-child(2),
+#tabelKeranjang td:nth-child(1) {
+    text-align: left;
+    font-weight: 500;
+}
+
+/* Jika tabel kosong (colspan="5"), tetap rata tengah */
+td[colspan="5"] {
+    text-align: center !important;
+    color: var(--text-muted);
+    font-style: italic;
+    padding: 20px;
+}
+
+/* KOTAK TOTAL & KEMBALIAN */
 .total-box {
-    background: #f0ebf8;
-    padding: 15px;
-    margin-top: 15px;
-    border-radius: 7px;
+    background: var(--primary-light);
+    border: 1.5px solid var(--primary-border);
+    padding: 15px 18px;
+    margin-top: 16px;
+    margin-bottom: 16px;
+    border-radius: 10px;
 }
 
 .total-box h3 {
-    color: #503483;
+    color: var(--primary-dark);
+    font-size: 1.1rem;
+    font-weight: 700;
     margin: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#total, #kembalian {
+    font-size: 1.25rem;
+    color: var(--primary);
 }
 
 #statusPembayaran {
     margin-top: 8px;
-    font-weight: bold;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* RESPONSIVE TABLET & MOBILE */
+@media (max-width: 960px) {
+    .container {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 600px) {
@@ -141,12 +311,25 @@ th {
         padding: 12px;
     }
 
+    header {
+        padding: 20px 14px;
+    }
+
+    header h1 {
+        font-size: 1.4rem;
+    }
+
     .card {
-        padding: 15px;
+        padding: 18px;
     }
 
     th, td {
-        padding: 8px;
-        font-size: 12px;
+        padding: 9px 6px;
+        font-size: 0.78rem;
+    }
+
+    .btn-edit, .btn-hapus {
+        padding: 5px 8px;
+        font-size: 0.74rem;
     }
 }
