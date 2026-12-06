@@ -1,5 +1,5 @@
 const assert = require("assert");
-const { tambahItem, hapusItem, hitungTotal, hitungKembalian } = require("../app.js");
+const { tambahItem, hapusItem, hitungTotal, hitungKembalian } = require("../js/kasir_logic.js");
 
 // Uji tambah item & gabung duplikat
 let items = tambahItem([], "Roti", 5000, 2);

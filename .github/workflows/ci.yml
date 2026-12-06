@@ -22,7 +22,9 @@ jobs:
         run: |
           test -f index.html
           test -f style.css
-          test -f app.js
+          test -f js/app.js
+          test -f js/db.js
+          test -f js/kasir_logic.js
           echo "Berkas inti aplikasi lengkap."
 
       - name: Jalankan unit test logika kasir
