@@ -468,7 +468,7 @@ function hitungKembalian() {
         document.getElementById("bayar").value
     ) || 0;
 
-    const kembalian = Kasir.hitungKembalian(total, bayar);
+    const kembalian = total === 0 ? 0 : Kasir.hitungKembalian(total, bayar);
 
     document.getElementById("kembalian").textContent =
         formatRupiah(kembalian);
@@ -693,6 +693,9 @@ batasiInputAngka("harga", 10);
 batasiInputAngka("stok", 13);
 batasiInputAngka("jumlah", 13);
 batasiInputAngka("bayar", 10);
+
+// Kembalian dihitung otomatis saat uang pembayaran diketik
+document.getElementById("bayar").addEventListener("input", hitungKembalian);
 
 // Menjalankan aplikasi
 mulaiAplikasi();
