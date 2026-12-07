@@ -374,9 +374,7 @@ function hapusKeranjang(index) {
 
 // Menghitung total pembayaran
 function hitungTotal() {
-    const total = keranjang.reduce((jumlah, item) => {
-        return jumlah + (item.harga * item.jumlah);
-    }, 0);
+    const total = Kasir.hitungTotal(keranjang);
 
     document.getElementById("total").textContent =
         formatRupiah(total);
@@ -389,18 +387,16 @@ function hitungTotal() {
 
 // Menghitung kembalian
 function hitungKembalian() {
-    const total = keranjang.reduce((jumlah, item) => {
-        return jumlah + (item.harga * item.jumlah);
-    }, 0);
+    const total = Kasir.hitungTotal(keranjang);
 
     const bayar = Number(
         document.getElementById("bayar").value
     ) || 0;
 
-    const kembalian = bayar - total;
+    const kembalian = Kasir.hitungKembalian(total, bayar);
 
     document.getElementById("kembalian").textContent =
-        formatRupiah(Math.max(0, kembalian));
+        formatRupiah(kembalian);
 
     const status = document.getElementById("statusPembayaran");
 
@@ -414,11 +410,6 @@ function hitungKembalian() {
         status.style.color = "green";
     }
 }
-
-document.getElementById("bayar").addEventListener(
-    "input",
-    hitungKembalian
-);
 
 
 // =============================
