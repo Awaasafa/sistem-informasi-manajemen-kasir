@@ -201,6 +201,12 @@ document.getElementById("formProduk").addEventListener(
             return;
         }
 
+        // Nama produk harus mengandung minimal satu huruf
+        if (!/\p{L}/u.test(nama)) {
+            tampilPesan("Nama produk harus mengandung minimal satu huruf!");
+            return;
+        }
+        
         try {
             if (id) {
                 execute(
