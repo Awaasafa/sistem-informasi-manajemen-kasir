@@ -578,5 +578,30 @@ async function mulaiAplikasi() {
     }
 }
 
+// Hanya angka 0-9 pada kolom harga, stok, jumlah, dan uang pembayaran
+function batasiInputAngka(id) {
+    const input = document.getElementById(id);
+
+    if (!input) return;
+
+    // Blok huruf e, E, +, -, titik, dan koma saat mengetik
+    input.addEventListener("keydown", function(e) {
+        if (["e", "E", "+", "-", ".", ","].includes(e.key)) {
+            e.preventDefault();
+        }
+    });
+
+    // Blok tempel (paste) teks yang bukan angka
+    input.addEventListener("paste", function(e) {
+        const teks = (e.clipboardData || window.clipboardData).getData("text");
+
+        if (!/^\d+$/.test(teks)) {
+            e.preventDefault();
+        }
+    });
+}
+
+["harga", "stok", "jumlah", "bayar"].forEach(batasiInputAngka);
+
 // Menjalankan aplikasi
 mulaiAplikasi();
