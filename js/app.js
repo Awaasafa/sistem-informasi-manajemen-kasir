@@ -499,7 +499,7 @@ document.getElementById("btnBayar").addEventListener(
             document.getElementById("bayar").value
         );
 
-        if (!Number.isInteger(bayar) || bayar < total) {
+        if (!Number.isSafeInteger(bayar) || bayar < total) {
             tampilPesan("Uang pembayaran belum mencukupi!");
             return;
         }
@@ -647,8 +647,8 @@ async function mulaiAplikasi() {
     }
 }
 
-// Hanya angka 0-9 pada kolom harga, stok, jumlah, dan uang pembayaran
-function batasiInputAngka(id) {
+// Hanya angka 0-9 pada kolom angka, dengan batas jumlah digit
+function batasiInputAngka(id, maksDigit) {
     const input = document.getElementById(id);
 
     if (!input) return;
@@ -668,9 +668,25 @@ function batasiInputAngka(id) {
             e.preventDefault();
         }
     });
+
+    // Hilangkan nol di depan dan potong angka yang melebihi batas digit
+    input.addEventListener("input", function() {
+        let nilai = input.value.replace(/^0+(?=\d)/, "");
+
+        if (nilai.length > maksDigit) {
+            nilai = nilai.slice(0, maksDigit);
+        }
+
+        if (nilai !== input.value) {
+            input.value = nilai;
+        }
+    });
 }
 
-["harga", "stok", "jumlah", "bayar"].forEach(batasiInputAngka);
+batasiInputAngka("harga", 10);
+batasiInputAngka("stok", 13);
+batasiInputAngka("jumlah", 13);
+batasiInputAngka("bayar", 10);
 
 // Menjalankan aplikasi
 mulaiAplikasi();
