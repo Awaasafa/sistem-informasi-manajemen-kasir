@@ -1,141 +1,220 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kasir Sederhana</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kasir Sederhana</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <div class="container">
-        <header>
-            <h1>Kasir Sederhana</h1>
-            <p>Aplikasi Pengelolaan Produk dan Transaksi</p>
-        </header>
+<div class="container">
 
-        <!-- CRUD PRODUK -->
-        <section class="card">
-            <h2>Kelola Produk</h2>
+<header>
+<h1>Kasir Sederhana</h1>
+<p>Aplikasi Pengelolaan Produk dan Transaksi</p>
+</header>
 
-            <form id="formProduk">
-                <input type="hidden" id="produkId">
+<!-- CRUD PRODUK -->
+<section class="card">
+<h2>Kelola Produk</h2>
 
-                <div class="form-group">
-                    <label>Nama Produk</label>
-                    <input type="text" id="nama"
-                        placeholder="Masukkan nama produk" required>
-                </div>
+<form id="formProduk">
 
-                <div class="form-group">
-                    <label>Harga</label>
-                    <input type="number" id="harga"
-                        min="0" placeholder="Masukkan harga" required>
-                </div>
+<input type="hidden" id="produkId">
 
-                <div class="form-group">
-                    <label>Stok</label>
-                    <input type="number" id="stok"
-                        min="0" placeholder="Masukkan stok" required>
-                </div>
+<div class="form-group">
+<label>Nama Produk</label>
+<input
+type="text"
+id="nama"
+placeholder="Masukkan nama produk"
+required>
+</div>
 
-                <button type="submit" id="btnSimpan">
-                    Tambah Produk
-                </button>
+<div class="form-group">
+<label>Kategori</label>
+<select id="kategori" required>
+<option value="">-- Pilih Kategori --</option>
+<option value="Makanan">Makanan</option>
+<option value="Minuman">Minuman</option>
+<option value="Snack">Snack</option>
+<option value="Lainnya">Lainnya</option>
+</select>
+</div>
 
-                <button type="button" id="btnBatal"
-                    class="btn-secondary" hidden>
-                    Batal Edit
-                </button>
-            </form>
+<div class="form-group">
+<label>Harga</label>
+<input
+type="number"
+id="harga"
+min="0"
+placeholder="Masukkan harga"
+required>
+</div>
 
-            <h3>Daftar Produk</h3>
+<div class="form-group">
+<label>Stok</label>
+<input
+type="number"
+id="stok"
+min="0"
+placeholder="Masukkan stok"
+required>
+</div>
 
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>No</th>
-                            <th>Nama Produk</th>
-                            <th>Harga</th>
-                            <th>Stok</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
+<button type="submit" id="btnSimpan">
+Tambah Produk
+</button>
 
-                    <tbody id="tabelProduk">
-                        <tr>
-                            <td colspan="5">Memuat data produk...</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
+<button
+type="button"
+id="btnBatal"
+class="btn-secondary"
+hidden>
+Batal Edit
+</button>
 
-        <!-- TRANSAKSI -->
-        <section class="card">
-            <h2>Transaksi Penjualan</h2>
+</form>
 
-            <div class="form-group">
-                <label>Pilih Produk</label>
-                <select id="pilihProduk">
-                    <option value="">-- Pilih Produk --</option>
-                </select>
-            </div>
+<h3>Daftar Produk</h3>
 
-            <div class="form-group">
-                <label>Jumlah</label>
-                <input type="number" id="jumlah" min="1" value="1">
-            </div>
+<div class="table-wrapper">
 
-            <button type="button" id="btnTambahKeranjang">
-                Tambahkan ke Keranjang
-            </button>
+<table>
 
-            <h3>Keranjang Belanja</h3>
+<thead>
+<tr>
+<th>No</th>
+<th>Nama Produk</th>
+<th>Kategori</th>
+<th>Harga</th>
+<th>Stok</th>
+<th>Aksi</th>
+</tr>
+</thead>
 
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Produk</th>
-                            <th>Harga</th>
-                            <th>Jumlah</th>
-                            <th>Subtotal</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
+<tbody id="tabelProduk">
+<tr>
+<td colspan="6">
+Memuat data produk...
+</td>
+</tr>
+</tbody>
 
-                    <tbody id="tabelKeranjang">
-                        <tr>
-                            <td colspan="5">Keranjang masih kosong.</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+</table>
 
-            <div class="total-box">
-                <h3>Total: <span id="total">Rp0</span></h3>
-            </div>
+</div>
 
-            <div class="form-group">
-                <label>Uang Pembayaran</label>
-                <input type="number" id="bayar"
-                    min="0" placeholder="Masukkan uang pembayaran">
-            </div>
+</section>
 
-            <div class="total-box">
-                <h3>Kembalian: <span id="kembalian">Rp0</span></h3>
-                <p id="statusPembayaran"></p>
-            </div>
+<!-- TRANSAKSI -->
+<section class="card">
 
-            <button type="button" id="btnBayar" class="btn-bayar">
-                Proses Pembayaran
-            </button>
-        </section>
+<h2>Transaksi Penjualan</h2>
 
-    </div>
+<div class="form-group">
+<label>Pilih Produk</label>
 
+<select id="pilihProduk">
+<option value="">
+-- Pilih Produk --
+</option>
+</select>
+
+</div>
+
+<div class="form-group">
+<label>Jumlah</label>
+
+<input
+type="number"
+id="jumlah"
+min="1"
+value="1">
+
+</div>
+
+<button
+type="button"
+id="btnTambahKeranjang">
+
+Tambahkan ke Keranjang
+
+</button>
+
+<h3>Keranjang Belanja</h3>
+
+<div class="table-wrapper">
+
+<table>
+
+<thead>
+<tr>
+<th>Produk</th>
+<th>Harga</th>
+<th>Jumlah</th>
+<th>Subtotal</th>
+<th>Aksi</th>
+</tr>
+</thead>
+
+<tbody id="tabelKeranjang">
+
+<tr>
+<td colspan="5">
+Keranjang masih kosong.
+</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+<div class="total-box">
+<h3>
+Total:
+<span id="total">Rp0</span>
+</h3>
+</div>
+
+<div class="form-group">
+
+<label>Uang Pembayaran</label>
+
+<input
+type="number"
+id="bayar"
+min="0"
+placeholder="Masukkan uang pembayaran">
+
+</div>
+
+<div class="total-box">
+
+<h3>
+Kembalian:
+<span id="kembalian">Rp0</span>
+</h3>
+
+<p id="statusPembayaran"></p>
+
+</div>
+
+<button
+type="button"
+id="btnBayar"
+class="btn-bayar">
+
+Proses Pembayaran
+
+</button>
+
+</section>
+
+</div>
 
 <!-- Library SQLite -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
@@ -143,10 +222,10 @@
 <!-- Koneksi Database -->
 <script src="js/db.js"></script>
 
-<!-- Logika kasir (hitung total & kembalian) -->
+<!-- Logika kasir -->
 <script src="js/kasir_logic.js"></script>
 
-<!-- Program CRUD dan Transaksi -->
+<!-- CRUD Produk dan Transaksi -->
 <script src="js/app.js"></script>
 
 </body>

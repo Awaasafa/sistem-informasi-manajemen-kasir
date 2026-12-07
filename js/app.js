@@ -107,18 +107,18 @@ function pastikanDataAwal() {
     // Jika tabel produk kosong, masukkan 10 produk awal
     if (hasil[0].jumlah === 0) {
         db.run(`
-            INSERT INTO produk (nama, harga, stok)
+            INSERT INTO produk (nama, kategori, harga, stok)
             VALUES
-                ('Indomie Goreng', 3500, 50),
-                ('Aqua 600ml', 4000, 40),
-                ('Teh Pucuk', 5000, 30),
-                ('Roti Coklat', 6000, 25),
-                ('Chitato', 10000, 20),
-                ('SilverQueen', 15000, 15),
-                ('Kopi Sachet', 2500, 60),
-                ('Susu Ultra Milk', 7000, 35),
-                ('Mie Sedaap', 3500, 45),
-                ('Biskuit Roma', 8000, 25);
+                ('Indomie Goreng', 'Makanan', 3500, 50),
+                ('Aqua 600ml', 'Minuman', 4000, 40),
+                ('Teh Pucuk', 'Minuman', 5000, 30),
+                ('Roti Coklat', 'Makanan', 6000, 25),
+                ('Chitato', 'Snack', 10000, 20),
+                ('SilverQueen', 'Snack', 15000, 15),
+                ('Kopi Sachet', 'Minuman', 2500, 60),
+                ('Susu Ultra Milk', 'Minuman', 7000, 35),
+                ('Mie Sedaap', 'Makanan', 3500, 45),
+                ('Biskuit Roma', 'Snack', 8000, 25);
         `);
 
         saveDB();
@@ -134,18 +134,23 @@ function pastikanDataAwal() {
 
 // Menampilkan produk dari database
 function tampilkanProduk() {
+
     const produk = query(
         "SELECT * FROM produk ORDER BY id DESC"
     );
 
-    const tabel = document.getElementById("tabelProduk");
+    const tabel =
+        document.getElementById("tabelProduk");
 
     tabel.innerHTML = "";
 
     if (produk.length === 0) {
+
         tabel.innerHTML = `
             <tr>
-                <td colspan="5">Belum ada produk.</td>
+                <td colspan="6">
+                    Belum ada produk.
+                </td>
             </tr>
         `;
 
@@ -154,23 +159,46 @@ function tampilkanProduk() {
     }
 
     produk.forEach((item, index) => {
+
         tabel.innerHTML += `
             <tr>
+
                 <td>${index + 1}</td>
-                <td>${escapeHTML(item.nama)}</td>
-                <td>${formatRupiah(item.harga)}</td>
-                <td>${item.stok}</td>
+
                 <td>
-                    <button class="btn-edit"
+                    ${escapeHTML(item.nama)}
+                </td>
+
+                <td>
+                    <span class="kategori-badge">
+                        ${escapeHTML(item.kategori)}
+                    </span>
+                </td>
+
+                <td>
+                    ${formatRupiah(item.harga)}
+                </td>
+
+                <td>
+                    ${item.stok}
+                </td>
+
+                <td>
+
+                    <button
+                        class="btn-edit"
                         onclick="editProduk(${item.id})">
                         Edit
                     </button>
 
-                    <button class="btn-hapus"
+                    <button
+                        class="btn-hapus"
                         onclick="hapusProduk(${item.id})">
                         Hapus
                     </button>
+
                 </td>
+
             </tr>
         `;
     });
@@ -187,17 +215,19 @@ document.getElementById("formProduk").addEventListener(
 
         const id = document.getElementById("produkId").value;
         const nama = document.getElementById("nama").value.trim();
+        const kategori = document.getElementById("kategori").value;
         const harga = Number(document.getElementById("harga").value);
         const stok = Number(document.getElementById("stok").value);
 
         if (
             !nama ||
+            !kategori ||
             !Number.isInteger(harga) ||
             !Number.isInteger(stok) ||
             harga < 0 ||
             stok < 0
         ) {
-            tampilPesan("Masukkan nama, harga, dan stok dengan benar!");
+            tampilPesan("Masukkan nama, kategori, harga, dan stok dengan benar!");
             return;
         }
 
@@ -211,17 +241,17 @@ document.getElementById("formProduk").addEventListener(
             if (id) {
                 execute(
                     `UPDATE produk
-                     SET nama = ?, harga = ?, stok = ?
+                     SET nama = ?, kategori = ?, harga = ?, stok = ?
                      WHERE id = ?`,
-                    [nama, harga, stok, Number(id)]
+                    [nama, kategori, harga, stok, Number(id)]
                 );
 
                 tampilPesan("Produk berhasil diperbarui!");
             } else {
                 execute(
-                    `INSERT INTO produk (nama, harga, stok)
-                     VALUES (?, ?, ?)`,
-                    [nama, harga, stok]
+                    `INSERT INTO produk (nama, kategori, harga, stok)
+                    VALUES (?, ?, ?, ?)`,
+                    [nama, kategori, harga, stok]
                 );
 
                 tampilPesan("Produk berhasil ditambahkan!");
@@ -240,6 +270,7 @@ document.getElementById("formProduk").addEventListener(
 
 // Mengambil data produk untuk diedit
 function editProduk(id) {
+
     const hasil = query(
         "SELECT * FROM produk WHERE id = ?",
         [id]
@@ -249,53 +280,31 @@ function editProduk(id) {
 
     const produk = hasil[0];
 
-    document.getElementById("produkId").value = produk.id;
-    document.getElementById("nama").value = produk.nama;
-    document.getElementById("harga").value = produk.harga;
-    document.getElementById("stok").value = produk.stok;
+    document.getElementById("produkId").value =
+        produk.id;
+
+    document.getElementById("nama").value =
+        produk.nama;
+
+    document.getElementById("kategori").value =
+        produk.kategori;
+
+    document.getElementById("harga").value =
+        produk.harga;
+
+    document.getElementById("stok").value =
+        produk.stok;
 
     document.getElementById("btnSimpan").textContent =
         "Simpan Perubahan";
 
-    document.getElementById("btnBatal").hidden = false;
+    document.getElementById("btnBatal").hidden =
+        false;
 
     window.scrollTo({
         top: 0,
         behavior: "smooth"
     });
-}
-
-
-// Menghapus produk
-async function hapusProduk(id) {
-    const konfirmasi = await tampilKonfirmasi(
-        "Apakah kamu yakin ingin menghapus produk ini?"
-    );
-
-    if (!konfirmasi) return;
-
-    try {
-        execute(
-            "DELETE FROM produk WHERE id = ?",
-            [id]
-        );
-
-        keranjang = keranjang.filter(
-            item => item.produk_id !== id
-        );
-
-        tampilkanProduk();
-        tampilkanKeranjang();
-
-        tampilPesan("Produk berhasil dihapus!");
-
-    } catch (error) {
-        tampilPesan(
-            "Produk tidak dapat dihapus karena sudah digunakan dalam transaksi."
-        );
-
-        console.error(error);
-    }
 }
 
 
@@ -322,21 +331,32 @@ document.getElementById("btnBatal").addEventListener(
 
 // Menampilkan pilihan produk
 function tampilkanPilihanProduk() {
+
     const produk = query(
         "SELECT * FROM produk WHERE stok > 0 ORDER BY nama"
     );
 
-    const select = document.getElementById("pilihProduk");
+    const select =
+        document.getElementById("pilihProduk");
 
     select.innerHTML = `
-        <option value="">-- Pilih Produk --</option>
+        <option value="">
+            -- Pilih Produk --
+        </option>
     `;
 
     produk.forEach(item => {
+
         select.innerHTML += `
             <option value="${item.id}">
-                ${escapeHTML(item.nama)} - ${formatRupiah(item.harga)}
+
+                [${escapeHTML(item.kategori)}]
+                ${escapeHTML(item.nama)}
+
+                - ${formatRupiah(item.harga)}
+
                 (Stok: ${item.stok})
+
             </option>
         `;
     });
@@ -412,7 +432,7 @@ function tampilkanKeranjang() {
     if (keranjang.length === 0) {
         tabel.innerHTML = `
             <tr>
-                <td colspan="5">Keranjang masih kosong.</td>
+                <td colspan="6">Keranjang masih kosong.</td>
             </tr>
         `;
     }
@@ -449,7 +469,9 @@ function hapusKeranjang(index) {
 
 // Menghitung total pembayaran
 function hitungTotal() {
-    const total = Kasir.hitungTotal(keranjang);
+
+    const total =
+        Kasir.hitungTotal(keranjang);
 
     document.getElementById("total").textContent =
         formatRupiah(total);
@@ -638,7 +660,7 @@ async function mulaiAplikasi() {
     } catch (error) {
         tabelProduk.innerHTML = `
             <tr>
-                <td colspan="5">Gagal memuat data produk.</td>
+                <td colspan="6">Gagal memuat data produk.</td>
             </tr>
         `;
 

@@ -1,12 +1,15 @@
 // Koneksi SQLite (sql.js) + penyimpanan ke localStorage
+
 const DB_KEY = 'kasir_db_v1';
 const SQL_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/';
 
 // Sama dengan database/schema.sql
 const SCHEMA = `
+
 CREATE TABLE IF NOT EXISTS produk (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   nama TEXT NOT NULL UNIQUE,
+  kategori TEXT NOT NULL,
   harga INTEGER NOT NULL CHECK (harga >= 0),
   stok INTEGER NOT NULL DEFAULT 0 CHECK (stok >= 0)
 );
@@ -26,13 +29,14 @@ CREATE TABLE IF NOT EXISTS detail_transaksi (
   jumlah INTEGER NOT NULL CHECK (jumlah > 0),
   subtotal INTEGER NOT NULL
 );
+
 `;
 
 let db = null;
 
 // Mengubah buffer menjadi Base64
 function bufToB64(buf) {
-  let s = '';
+  let s = "";
   const CHUNK = 0x8000;
 
   for (let i = 0; i < buf.length; i += CHUNK) {
@@ -69,40 +73,49 @@ async function initDB() {
     ? new SQL.Database(b64ToBuf(saved))
     : new SQL.Database();
 
-  db.run('PRAGMA foreign_keys = ON;');
+  // Aktifkan foreign key
+  db.run("PRAGMA foreign_keys = ON;");
 
-  // Membuat tabel berdasarkan schema
+  // Membuat tabel
   db.run(SCHEMA);
 
-  // Memeriksa apakah tabel produk masih kosong
+  // Cek apakah produk masih kosong
   const hasil = query(
     "SELECT COUNT(*) AS jumlah FROM produk"
   );
 
-  // Menambahkan produk awal jika belum ada data
+  // Isi data awal jika belum ada
   if (hasil[0].jumlah === 0) {
+
     db.run(`
-      INSERT INTO produk (nama, harga, stok)
+      INSERT INTO produk
+      (nama, kategori, harga, stok)
       VALUES
-        ('Indomie Goreng', 3500, 50),
-        ('Aqua 600ml', 4000, 40),
-        ('Teh Pucuk', 5000, 30),
-        ('Roti Coklat', 6000, 25),
-        ('Chitato', 10000, 20),
-        ('SilverQueen', 15000, 15),
-        ('Kopi Sachet', 2500, 60),
-        ('Susu Ultra Milk', 7000, 35),
-        ('Mie Sedaap', 3500, 45),
-        ('Biskuit Roma', 8000, 25);
+      ('Indomie Goreng', 'Makanan', 3500, 50),
+      ('Aqua 600ml', 'Minuman', 4000, 40),
+      ('Teh Pucuk', 'Minuman', 5000, 30),
+      ('Roti Coklat', 'Makanan', 6000, 25),
+      ('Chitato', 'Snack', 10000, 20),
+      ('SilverQueen', 'Snack', 15000, 15),
+      ('Kopi Sachet', 'Minuman', 2500, 60),
+      ('Susu Ultra Milk', 'Minuman', 7000, 35),
+      ('Mie Sedaap', 'Makanan', 3500, 45),
+      ('Biskuit Roma', 'Snack', 8000, 25)
     `);
+
+    saveDB();
+
+    console.log(
+      "10 produk awal berhasil ditambahkan."
+    );
   }
 
-  // Menyimpan database
   saveDB();
 }
 
 // Menyimpan database ke localStorage
 function saveDB() {
+
   const data = db.export();
 
   localStorage.setItem(
@@ -110,12 +123,13 @@ function saveDB() {
     bufToB64(data)
   );
 
-  // Mengaktifkan kembali foreign key
-  db.run('PRAGMA foreign_keys = ON;');
+  // Aktifkan kembali foreign key
+  db.run("PRAGMA foreign_keys = ON;");
 }
 
-// SELECT -> array of object
+// SELECT → Array Object
 function query(sql, params = []) {
+
   const stmt = db.prepare(sql);
 
   stmt.bind(params);
@@ -131,8 +145,10 @@ function query(sql, params = []) {
   return rows;
 }
 
-// INSERT / UPDATE / DELETE -> otomatis disimpan
+// INSERT / UPDATE / DELETE
 function execute(sql, params = []) {
+
   db.run(sql, params);
+
   saveDB();
 }

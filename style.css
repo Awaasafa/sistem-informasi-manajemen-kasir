@@ -255,13 +255,15 @@ tbody tr:last-child td {
 
 /* Kolom Nama Produk rata kiri agar lebih mudah dibaca */
 #tabelProduk td:nth-child(2),
+#tabelProduk td:nth-child(3),
 #tabelKeranjang td:nth-child(1) {
     text-align: left;
     font-weight: 500;
 }
 
 /* Jika tabel kosong (colspan="5"), tetap rata tengah */
-td[colspan="5"] {
+td[colspan="5"],
+td[colspan="6"] {
     text-align: center !important;
     color: var(--text-muted);
     font-style: italic;
@@ -393,4 +395,14 @@ td[colspan="5"] {
 
 .popup-aksi .popup-batal:hover {
     background: var(--secondary-hover);
+}
+
+.kategori-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--primary-light);
+    color: var(--primary-dark);
 }
