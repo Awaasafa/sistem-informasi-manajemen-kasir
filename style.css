@@ -333,3 +333,64 @@ td[colspan="5"] {
         font-size: 0.74rem;
     }
 }
+
+/* ===== Pop-up pesan dan konfirmasi ===== */
+.popup-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(43, 38, 56, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 9999;
+}
+
+.popup-box {
+    background: #fff;
+    color: var(--text-main);
+    font-family: 'Poppins', sans-serif;
+    width: 100%;
+    max-width: 380px;
+    padding: 24px;
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+
+.popup-pesan {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 20px;
+    white-space: pre-line;
+    word-break: break-word;
+}
+
+.popup-aksi {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.popup-aksi button {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #fff;
+    background: var(--primary);
+}
+
+.popup-aksi button:hover {
+    background: var(--primary-dark);
+}
+
+.popup-aksi .popup-batal {
+    background: var(--secondary);
+}
+
+.popup-aksi .popup-batal:hover {
+    background: var(--secondary-hover);
+}

@@ -25,6 +25,75 @@ function escapeHTML(teks) {
     })[karakter]);
 }
 
+// =============================
+// POP-UP PESAN DAN KONFIRMASI
+// =============================
+
+// Menampilkan pop-up. Mengembalikan Promise: true (OK) atau false (Batal)
+function bukaPopup(teks, denganBatal) {
+    return new Promise(function (selesai) {
+        const lama = document.querySelector(".popup-overlay");
+        if (lama) lama.remove();
+
+        const overlay = document.createElement("div");
+        overlay.className = "popup-overlay";
+
+        const kotak = document.createElement("div");
+        kotak.className = "popup-box";
+        kotak.setAttribute("role", "dialog");
+        kotak.setAttribute("aria-modal", "true");
+
+        const pesan = document.createElement("p");
+        pesan.className = "popup-pesan";
+        pesan.textContent = teks;
+
+        const aksi = document.createElement("div");
+        aksi.className = "popup-aksi";
+
+        function tutup(hasil) {
+            document.removeEventListener("keydown", tombolKeyboard);
+            overlay.remove();
+            selesai(hasil);
+        }
+
+        function tombolKeyboard(e) {
+            if (e.key === "Escape") tutup(false);
+        }
+
+        if (denganBatal) {
+            const batal = document.createElement("button");
+            batal.type = "button";
+            batal.className = "popup-batal";
+            batal.textContent = "Batal";
+            batal.addEventListener("click", function () { tutup(false); });
+            aksi.appendChild(batal);
+        }
+
+        const ok = document.createElement("button");
+        ok.type = "button";
+        ok.textContent = "OK";
+        ok.addEventListener("click", function () { tutup(true); });
+        aksi.appendChild(ok);
+
+        kotak.appendChild(pesan);
+        kotak.appendChild(aksi);
+        overlay.appendChild(kotak);
+        document.body.appendChild(overlay);
+        document.addEventListener("keydown", tombolKeyboard);
+
+        ok.focus();
+    });
+}
+
+// Pengganti pop-up pesan bawaan browser: hanya menampilkan teks
+function tampilPesan(teks) {
+    return bukaPopup(teks, false);
+}
+
+// Pengganti pop-up konfirmasi bawaan browser: true (OK) atau false (Batal)
+function tampilKonfirmasi(teks) {
+    return bukaPopup(teks, true);
+}
 
 // =============================
 // MEMASTIKAN DATA PRODUK AWAL
@@ -128,7 +197,7 @@ document.getElementById("formProduk").addEventListener(
             harga < 0 ||
             stok < 0
         ) {
-            alert("Masukkan nama, harga, dan stok dengan benar!");
+            tampilPesan("Masukkan nama, harga, dan stok dengan benar!");
             return;
         }
 
@@ -141,7 +210,7 @@ document.getElementById("formProduk").addEventListener(
                     [nama, harga, stok, Number(id)]
                 );
 
-                alert("Produk berhasil diperbarui!");
+                tampilPesan("Produk berhasil diperbarui!");
             } else {
                 execute(
                     `INSERT INTO produk (nama, harga, stok)
@@ -149,14 +218,14 @@ document.getElementById("formProduk").addEventListener(
                     [nama, harga, stok]
                 );
 
-                alert("Produk berhasil ditambahkan!");
+                tampilPesan("Produk berhasil ditambahkan!");
             }
 
             resetForm();
             tampilkanProduk();
 
         } catch (error) {
-            alert("Gagal menyimpan produk. Pastikan nama produk belum digunakan.");
+            tampilPesan("Gagal menyimpan produk. Pastikan nama produk belum digunakan.");
             console.error(error);
         }
     }
@@ -192,8 +261,8 @@ function editProduk(id) {
 
 
 // Menghapus produk
-function hapusProduk(id) {
-    const konfirmasi = confirm(
+async function hapusProduk(id) {
+    const konfirmasi = await tampilKonfirmasi(
         "Apakah kamu yakin ingin menghapus produk ini?"
     );
 
@@ -212,10 +281,10 @@ function hapusProduk(id) {
         tampilkanProduk();
         tampilkanKeranjang();
 
-        alert("Produk berhasil dihapus!");
+        tampilPesan("Produk berhasil dihapus!");
 
     } catch (error) {
-        alert(
+        tampilPesan(
             "Produk tidak dapat dihapus karena sudah digunakan dalam transaksi."
         );
 
@@ -281,7 +350,7 @@ document.getElementById("btnTambahKeranjang").addEventListener(
         );
 
         if (!id || !Number.isInteger(jumlah) || jumlah <= 0) {
-            alert("Pilih produk dan masukkan jumlah yang benar!");
+            tampilPesan("Pilih produk dan masukkan jumlah yang benar!");
             return;
         }
 
@@ -291,7 +360,7 @@ document.getElementById("btnTambahKeranjang").addEventListener(
         );
 
         if (hasil.length === 0) {
-            alert("Produk tidak ditemukan!");
+            tampilPesan("Produk tidak ditemukan!");
             return;
         }
 
@@ -306,7 +375,7 @@ document.getElementById("btnTambahKeranjang").addEventListener(
             : 0;
 
         if (jumlahDiKeranjang + jumlah > produk.stok) {
-            alert("Jumlah melebihi stok produk yang tersedia!");
+            tampilPesan("Jumlah melebihi stok produk yang tersedia!");
             return;
         }
 
@@ -420,7 +489,7 @@ document.getElementById("btnBayar").addEventListener(
     "click",
     function() {
         if (keranjang.length === 0) {
-            alert("Keranjang masih kosong!");
+            tampilPesan("Keranjang masih kosong!");
             return;
         }
 
@@ -431,7 +500,7 @@ document.getElementById("btnBayar").addEventListener(
         );
 
         if (!Number.isInteger(bayar) || bayar < total) {
-            alert("Uang pembayaran belum mencukupi!");
+            tampilPesan("Uang pembayaran belum mencukupi!");
             return;
         }
 
@@ -500,7 +569,7 @@ document.getElementById("btnBayar").addEventListener(
             db.run("COMMIT");
             saveDB();
 
-            alert(
+            tampilPesan(
                 "Transaksi berhasil!\n" +
                 "Total: " + formatRupiah(total) + "\n" +
                 "Bayar: " + formatRupiah(bayar) + "\n" +
@@ -525,7 +594,7 @@ document.getElementById("btnBayar").addEventListener(
                 console.error(rollbackError);
             }
 
-            alert("Transaksi gagal: " + error.message);
+            tampilPesan("Transaksi gagal: " + error.message);
             console.error(error);
         }
     }
@@ -567,7 +636,7 @@ async function mulaiAplikasi() {
             </tr>
         `;
 
-        alert(
+        tampilPesan(
             "Database gagal dijalankan. Periksa koneksi internet dan file db.js."
         );
 
