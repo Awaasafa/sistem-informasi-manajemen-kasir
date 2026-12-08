@@ -136,7 +136,7 @@ function pastikanDataAwal() {
 function tampilkanProduk() {
 
     const produk = query(
-        "SELECT * FROM produk ORDER BY id DESC"
+        "SELECT * FROM produk ORDER BY id ASC"
     );
 
     const tabel =
@@ -307,6 +307,37 @@ function editProduk(id) {
     });
 }
 
+// Menghapus produk
+async function hapusProduk(id) {
+    const konfirmasi = await tampilKonfirmasi(
+        "Apakah kamu yakin ingin menghapus produk ini?"
+    );
+
+    if (!konfirmasi) return;
+
+    try {
+        execute(
+            "DELETE FROM produk WHERE id = ?",
+            [id]
+        );
+
+        keranjang = keranjang.filter(
+            item => item.produk_id !== id
+        );
+
+        tampilkanProduk();
+        tampilkanKeranjang();
+
+        tampilPesan("Produk berhasil dihapus!");
+
+    } catch (error) {
+        tampilPesan(
+            "Produk tidak dapat dihapus karena sudah digunakan dalam transaksi."
+        );
+
+        console.error(error);
+    }
+}
 
 // Mengembalikan form ke kondisi awal
 function resetForm() {
